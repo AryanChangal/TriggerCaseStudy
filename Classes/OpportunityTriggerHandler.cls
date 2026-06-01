@@ -1,5 +1,5 @@
 /**
- * Handles the trigger logic for Opportunity.
+ * This class handles the trigger logic for Opportunity.
  */
 public with sharing class OpportunityTriggerHandler {
 
@@ -21,10 +21,13 @@ public with sharing class OpportunityTriggerHandler {
 	}
     
     /**
-	 * When an Opportunity is created with stage name as Closed Won,
-	 * this method will find all contacts related to the opportunity's account and
-	 * create an OpportunityContactRole with the role of "Family Member" for each contact.
-	 */
+     * Handles post-insert logic for Opportunity Contact Roles (OCRs).
+     *
+     * Automatically creates contact roles for all associated Account contacts if a new Opportunity 
+     * is inserted directly with a Closed Won stage.
+     * 
+     * @param newList  List of newly inserted Opportunity records (Trigger.new)
+     */
     private static void onAfterInsert(List<Opportunity> newList) {
         if (!Schema.sObjectType.OpportunityContactRole.isCreateable()
 			|| !Schema.sObjectType.Contact.isQueryable()) {
@@ -41,10 +44,15 @@ public with sharing class OpportunityTriggerHandler {
     }
     
     /**
-	 * When an Opportunity's stage name is updated to Closed Won,
-	 * this method will find all contacts related to the opportunity's account and
-	 * create an OpportunityContactRole with the role of "Family Member" for each contact.
-	 */
+     * Handles post-update logic for Opportunity Contact Roles (OCRs).
+     *
+     * Handles stage changes and Account updates, running deletions before 
+     * insertions to prevent duplicate record conflicts.
+     *
+     * @param newList  List of updated Opportunity records (Trigger.new)
+     * @param oldMap   Map of Opportunity records before update (Trigger.oldMap)
+     *
+     */
     private static void onAfterUpdate(List<Opportunity> newList, Map<Id, Opportunity> oldMap) {
         if (!Schema.sObjectType.OpportunityContactRole.isCreateable()
             || !Schema.sObjectType.OpportunityContactRole.isDeletable()
@@ -92,7 +100,10 @@ public with sharing class OpportunityTriggerHandler {
         createContactRoles(oppsToInsertOCRs);
     }
     
-    // Create OCRs for all Contacts under Account
+    /**
+     * Creates OCRs for all Account contacts of each provided Closed Won Opportunity.
+     * @param closedWonOpportunities  List of Closed Won Opportunities to create OCRs for
+     */
     private static void createContactRoles(List<Opportunity> closedWonOpportunities) {
         if (closedWonOpportunities.isEmpty()) return;
         
@@ -120,7 +131,7 @@ public with sharing class OpportunityTriggerHandler {
                         OpportunityId = opp.Id,
                         ContactId = contactId,
                         Role = FAMILY_MEMBER_ROLE,
-                        IsPrimary = false
+                        IsPrimary = true
                     ));
                 }
             }
@@ -136,7 +147,10 @@ public with sharing class OpportunityTriggerHandler {
         
     }
     
-    // Delete OCRs for given Opportunities
+    /**
+     * Deletes all OCRs associated with the provided Opportunities.
+     * @param oppList  List of Opportunities whose OCRs should be deleted
+     */
     private static void deleteContactRoles(List<Opportunity> oppList) {
         if (oppList.isEmpty()) return;
         

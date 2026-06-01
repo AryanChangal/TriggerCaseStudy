@@ -1,6 +1,5 @@
 /**
- * Test class for OpportunityTriggerHandler. Covers both insert and update scenarios to ensure that
- * OpportunityContactRoles are created correctly when opportunities transition to Closed Won stage.
+ * Test class for OpportunityTriggerHandler.
  */
 @IsTest
 private class OpportunityTriggerHandlerTest {
@@ -212,7 +211,7 @@ private class OpportunityTriggerHandlerTest {
 	}
 
 	@IsTest
-	static void handle_onAfterUpdate_withExistingPrimaryDifferentRole_shouldCreateNewOCRs() {
+	static void handle_onAfterUpdate_withExistingPrimaryDifferentRole_shouldCreateexistingOCRS() {
 		// Given
 		Account acc = getAccountByName('Acme');
 		List<Contact> contacts = getContactsByAccount(acc.Id);
@@ -258,11 +257,7 @@ private class OpportunityTriggerHandlerTest {
 		insert acc1;
         Opportunity opp = buildOpportunity(acc.Id, OpportunityTriggerHandler.CLOSED_WON_STAGE);
         insert opp;
-        List<OpportunityContactRole> newOCRs = getOCRs(opp.Id);
-        Assert.areEqual(
-            3,
-            newOCRs.size(),
-            'New OCR Count should be 3');
+        List<OpportunityContactRole> existingOCRS = getOCRs(opp.Id);
 
 		// When
 		Test.startTest();
@@ -272,6 +267,10 @@ private class OpportunityTriggerHandlerTest {
 
 		// Then
 		List<OpportunityContactRole> ocrs = getOCRs(opp.Id);
+		Assert.areEqual(
+            3,
+            existingOCRS.size(),
+            'Existing OCR Count should be 3');
 		Assert.areEqual(
 			0,
 			ocrs.size(),
@@ -285,11 +284,7 @@ private class OpportunityTriggerHandlerTest {
         Account acc = getAccountByName('Acme');
         Opportunity opp = buildOpportunity(acc.Id, OpportunityTriggerHandler.CLOSED_WON_STAGE);
         insert opp;
-        List<OpportunityContactRole> newOCRs = getOCRs(opp.Id);
-        Assert.areEqual(
-            3,
-            newOCRs.size(),
-            'New OCR Count should be 3');
+        List<OpportunityContactRole> existingOCRS = getOCRs(opp.Id);
 
 		// When
 		Test.startTest();
@@ -299,6 +294,10 @@ private class OpportunityTriggerHandlerTest {
 
 		// Then
 		List<OpportunityContactRole> updatedOCRs = getOCRs(opp.Id);
+		Assert.areEqual(
+            3,
+            existingOCRS.size(),
+            'Existing OCR Count should be 3');
 		Assert.areEqual(
 			0,
 			updatedOCRs.size(),
